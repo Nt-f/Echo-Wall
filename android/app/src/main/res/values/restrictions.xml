@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_immich_url">Immich address</string>
+    <string name="r_immich_url_d">Where your Immich server is, for the photos behind the clock: http://192.168.1.9:2283, say</string>
+    <string name="r_immich_key">Immich API key</string>
+    <string name="r_immich_key_d">An API key from Immich (Account settings, API keys) with read access to the album</string>
+    <string name="r_immich_album">Immich album</string>
+    <string name="r_immich_album_d">The album\'s id (the end of its address in Immich); empty: every photo</string>
+    <string name="r_photos_minutes">Minutes a photo</string>
+    <string name="r_photos_minutes_d">How long each photo stays before the next</string>
+</resources>

@@ -26,6 +26,7 @@ import 'home/layout_sync.dart';
 import 'device.dart';
 import 'keyboard.dart';
 import 'login.dart';
+import 'managed.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -61,6 +62,7 @@ class _ScreenAppState extends State<ScreenApp> with WidgetsBindingObserver {
   EchoState echo = const EchoState();
   final ha = Ha();
   final apps = Apps();                          // the owner's other apps: Home's cards (apps.dart)
+  final managed = Managed();                    // its settings from the Echo's page (Android's managed configurations)
   Layout? layout;
   static const home = -2;                       // `current` while the WallView shows
   ScreenConfig? cfg;
@@ -86,6 +88,7 @@ class _ScreenAppState extends State<ScreenApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     apps.addListener(() { if (mounted) setState(() {}); });
+    managed.addListener(() { if (mounted) setState(() {}); });
     const MethodChannel('echo_screen/keys').invokeMethod<bool>('hasInputMethod').then((has) {
       if (mounted && has == true) setState(() => ownKeyboard = false);
     }).catchError((_) {});
@@ -312,7 +315,7 @@ class _ScreenAppState extends State<ScreenApp> with WidgetsBindingObserver {
                   screens: [for (final s in c.screens) if (_offered(s)) s.name],
                   onScreen: (i) => _show(c.screens.indexOf([for (final s in c.screens) if (_offered(s)) s][i])),
                   apps: apps.list, onApp: _launch, onDashboard: _openPath,
-                  settings: layout!.settingsOver(c.settings), nextAlarm: echo.nextAlarmText, round: round, echo: echo),
+                  settings: layout!.settingsOver(managed.over(c.settings)), nextAlarm: echo.nextAlarmText, round: round, echo: echo),
             ))),
         ])),
         if (typing && ownKeyboard && current != home)
