@@ -39,7 +39,10 @@ What the app shows and how, beyond the [README](../README.md).
 ## Photos from Immich
 
 In Home Assistant's Echo-Wall panel: the device › Photos (the address, an API key, an album, how often). On an Echo
-Show, Echo Local's "Screen app settings" work too (the panel's win where both are set), one per line:
+Show, the same four are on the Echo's own settings page too (Screen & apps, "Echo-Wall settings"): Echo-Wall declares
+them as Android's managed configurations (`res/xml/app_restrictions.xml`), which hassmic draws and hands back to the
+app, and any Android device manager can set them the same way on a tablet. The panel's win where both are set. Echo
+Local's "Screen app settings" still work too, one per line:
 
 ```
 immich.url=http://192.168.1.20:2283

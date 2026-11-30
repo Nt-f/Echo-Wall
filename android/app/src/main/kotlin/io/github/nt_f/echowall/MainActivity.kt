@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.RestrictionsManager
 import android.os.SystemClock
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
@@ -25,6 +26,7 @@ class MainActivity : FlutterActivity() {
     private var installs: BroadcastReceiver? = null
 
     private var nav: MethodChannel? = null
+    private var managed: BroadcastReceiver? = null
 
     /* hassmic's shell (its bar over every app, echo-dot-assist docs/screen-apps.md "The shell") starts this activity by
      * the SCREEN intent with an extra: "screen" (one of the screens, by name) or "home"; Dart shows it */
@@ -42,6 +44,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         installs?.let { unregisterReceiver(it) }
+        managed?.let { unregisterReceiver(it) }
         super.onDestroy()
     }
 
@@ -74,6 +77,23 @@ class MainActivity : FlutterActivity() {
         })
     }
 
+    /* The settings the device's manager set for this app (Android's managed configurations, res/xml/app_restrictions.xml):
+     * on an Echo, hassmic's settings page; read at start and again when Android says they changed (lib/managed.dart) */
+    private fun settingsChannel(engine: FlutterEngine) {
+        val ch = MethodChannel(engine.dartExecutor.binaryMessenger, "echo_screen/settings")
+        ch.setMethodCallHandler { call, result ->
+            if (call.method != "get") { result.notImplemented(); return@setMethodCallHandler }
+            val b = (getSystemService(Context.RESTRICTIONS_SERVICE) as RestrictionsManager).applicationRestrictions
+            result.success(b.keySet().associateWith { k ->
+                when (val v = b.get(k)) { is Array<*> -> v.joinToString("\u001f"); null -> ""; else -> v.toString() }
+            })
+        }
+        managed = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) { ch.invokeMethod("changed", null) }
+        }
+        registerReceiver(managed, IntentFilter(Intent.ACTION_APPLICATION_RESTRICTIONS_CHANGED))
+    }
+
     private fun findWeb(v: View?): WebView? {
         if (v is WebView) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findWeb(v.getChildAt(i))?.let { return it }
@@ -83,6 +103,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         appsChannel(engine)
+        settingsChannel(engine)
         nav = MethodChannel(engine.dartExecutor.binaryMessenger, "echo_screen/nav")
         tellNav(intent)
         MethodChannel(engine.dartExecutor.binaryMessenger, "echo_screen/keys").setMethodCallHandler { call, result ->

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Echo-Wall's settings as Android's managed configurations: hassmic's settings page (echo-dot-assist appcfg.c) reads
+     this list from the APK, draws it as the Echo's own settings and hands the values back as this app's restrictions
+     (lib/managed.dart).  Any device manager can set them the same way.  Keys as the layout's (the Echo-Wall
+     integration's panel), which win where both are set. -->
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="immich_url" android:restrictionType="string"
+        android:title="@string/r_immich_url" android:description="@string/r_immich_url_d" />
+    <restriction android:key="immich_key" android:restrictionType="string"
+        android:title="@string/r_immich_key" android:description="@string/r_immich_key_d" />
+    <restriction android:key="immich_album" android:restrictionType="string"
+        android:title="@string/r_immich_album" android:description="@string/r_immich_album_d" />
+    <restriction android:key="photos_minutes" android:restrictionType="integer"
+        android:title="@string/r_photos_minutes" android:description="@string/r_photos_minutes_d" android:defaultValue="3" />
+</restrictions>
